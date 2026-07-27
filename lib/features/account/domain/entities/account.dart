@@ -5,7 +5,6 @@ class Account {
   final String? name;
   final AccountType? type;
   final double? initialBalance;
-  final double? currentBalance;
   final String? createdAt;
 
   Account({
@@ -13,7 +12,6 @@ class Account {
     required this.name,
     required this.type,
     required this.initialBalance,
-    required this.currentBalance,
     required this.createdAt,
   });
 }

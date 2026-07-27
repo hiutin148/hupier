@@ -44,7 +44,6 @@ class AppDatabase {
       name TEXT NOT NULL,
       type TEXT NOT NULL CHECK (type IN ('cash', 'bank', 'ewallet')),
       initial_balance REAL NOT NULL DEFAULT 0,
-      current_balance REAL NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL
     )
   ''');
@@ -271,16 +270,42 @@ class AppDatabase {
     }
 
     await budgetBatch.commit(noResult: true);
+  }
 
-    // --- 5. Tính lại current_balance bằng SQL thay vì cộng tay ---
-    // Đảm bảo số dư luôn khớp chính xác với tổng transactions đã seed,
-    // dù sau này bạn thêm/bớt transaction mẫu ở trên cũng không cần sửa số tay.
-    await db.rawUpdate('''
-    UPDATE accounts SET current_balance = initial_balance + COALESCE((
-      SELECT SUM(CASE WHEN type = 'income' THEN amount ELSE -amount END)
-      FROM transactions
-      WHERE transactions.account_id = accounts.id
-    ), 0)
-  ''');
+  /// Calculate the current balance for an account based on its transactions
+  Future<double> getAccountBalance(int accountId) async {
+    final db = await database;
+    final result = await db.rawQuery('''
+      SELECT initial_balance + COALESCE((
+        SELECT SUM(CASE WHEN type = 'income' THEN amount ELSE -amount END)
+        FROM transactions
+        WHERE account_id = ?
+      ), 0) as balance
+      FROM accounts
+      WHERE id = ?
+    ''', [accountId, accountId]);
+
+    if (result.isNotEmpty && result.first['balance'] != null) {
+      return (result.first['balance'] as num).toDouble();
+    }
+    return 0.0;
+  }
+
+  /// Calculate the total balance across all accounts
+  Future<double> getTotalBalance() async {
+    final db = await database;
+    final result = await db.rawQuery('''
+      SELECT SUM(initial_balance) + COALESCE((
+        SELECT SUM(CASE WHEN t.type = 'income' THEN t.amount ELSE -t.amount END)
+        FROM transactions t
+        JOIN accounts a ON t.account_id = a.id
+      ), 0) as total_balance
+      FROM accounts
+    ''');
+
+    if (result.isNotEmpty && result.first['total_balance'] != null) {
+      return (result.first['total_balance'] as num).toDouble();
+    }
+    return 0.0;
   }
 }

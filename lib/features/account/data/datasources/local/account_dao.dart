@@ -6,7 +6,7 @@ import '../../models/account_model.dart';
 class AccountDao {
   final AppDatabase _database;
 
-  AccountDao({required AppDatabase database}) : _database = database;
+  AccountDao({required this._database});
 
   Future<List<AccountModel>> getAccounts() async {
     final db = await _database.database;

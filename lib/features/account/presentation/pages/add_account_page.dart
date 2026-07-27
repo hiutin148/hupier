@@ -70,7 +70,6 @@ class _AddAccountPageState extends ConsumerState<AddAccountPage> {
       name: name,
       type: _selectedType!,
       initialBalance: initialBalance,
-      currentBalance: initialBalance, // start with same as initial (for new) or keep existing? We'll use the entered initialBalance for currentBalance as well.
       createdAt: widget.account?.createdAt ?? DateTime.now().toIso8601String(),
     );
 

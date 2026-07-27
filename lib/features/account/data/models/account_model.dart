@@ -6,7 +6,6 @@ class AccountModel {
   final String? name;
   final AccountType? type;
   final double? initialBalance;
-  final double? currentBalance;
   final String? createdAt;
 
   const AccountModel({
@@ -14,7 +13,6 @@ class AccountModel {
     required this.name,
     required this.type,
     required this.initialBalance,
-    required this.currentBalance,
     required this.createdAt,
   });
 
@@ -24,7 +22,6 @@ class AccountModel {
       name: json['name'] as String?,
       type: AccountType.fromDb(json['type'] as String),
       initialBalance: json['initial_balance'] as double?,
-      currentBalance: json['current_balance'] as double?,
       createdAt: json['created_at'] as String?,
     );
   }
@@ -34,7 +31,6 @@ class AccountModel {
     'name': name,
     'type': type?.toDb(),
     'initial_balance': initialBalance,
-    'current_balance': currentBalance,
     'created_at': createdAt,
   };
 }
@@ -45,7 +41,6 @@ extension AccountModelExt on AccountModel {
     name: name,
     type: type,
     initialBalance: initialBalance,
-    currentBalance: currentBalance,
     createdAt: createdAt,
   );
 }

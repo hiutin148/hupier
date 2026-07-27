@@ -9,7 +9,7 @@ This is a Flutter-based Android application called "hupier" (a Finnish word for 
 ## Tech Stack & Dependencies
 
 ### Core Dependencies
-- **Flutter SDK**: ^3.12.2
+- **Flutter SDK**: ^3.44.6
 - **State Management**: flutter_riverpod: ^3.3.2
 - **Navigation**: go_router: ^17.2.3
 - **HTTP**: dio: ^5.10.0 with retrofit: ^4.9.2

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hupier/features/account/presentation/pages/account_page.dart';
+import 'package:hupier/core/theme/app_theme.dart';
 import 'package:hupier/router/app_router.dart';
 
 void main() {
@@ -16,6 +16,10 @@ class MyApp extends StatelessWidget {
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: ProviderScope(
         child: MaterialApp.router(
+          title: 'Hupier',
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
           routerConfig: AppRouter.router,
         ),
       ),

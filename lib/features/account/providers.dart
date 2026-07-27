@@ -15,5 +15,6 @@ final accountLocalDatasourceProvider = Provider<AccountLocalDatasource>((ref) {
 final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => AccountRepositoryImpl(
     localDatasource: ref.read(accountLocalDatasourceProvider),
+    database: ref.read(appDatabaseProvider),
   ),
 );
