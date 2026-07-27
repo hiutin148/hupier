@@ -71,21 +71,19 @@ class _CustomFormFieldLayout<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            if (label != null)
-              Expanded(
-                child: Text(
-                  label!,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: hasError ? theme.colorScheme.error : null,
-                  ),
-                ),
-              ),
-            child,
-          ],
-        ),
+        if (label != null) ...[
+          Text(
+            label!,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: hasError
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+        child,
         if (hasError || helperText != null) ...[
           const SizedBox(height: 4),
           Text(
@@ -100,108 +98,4 @@ class _CustomFormFieldLayout<T> extends StatelessWidget {
       ],
     );
   }
-}
-
-/// ----------------------------------------------------------------
-/// Ví dụ: form có Switch, Checkbox nhóm, và Rating (int) dùng chung
-/// CustomFormField<T>
-/// ----------------------------------------------------------------
-class PreferencesFormExample extends StatefulWidget {
-  const PreferencesFormExample({super.key});
-
-  @override
-  State<PreferencesFormExample> createState() =>
-      _PreferencesFormExampleState();
-}
-
-class _PreferencesFormExampleState extends State<PreferencesFormExample> {
-  final _formKey = GlobalKey<FormState>();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Tuỳ chọn')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 1. Switch — dữ liệu kiểu bool
-              CustomFormField<bool>(
-                label: 'Đồng ý điều khoản sử dụng',
-                initialValue: false,
-                validator: (value) {
-                  if (value != true) return 'Bạn phải đồng ý để tiếp tục';
-                  return null;
-                },
-                builder: (state) => Switch(
-                  value: state.value ?? false,
-                  onChanged: (v) => state.didChange(v),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // 2. Chip lựa chọn — dữ liệu kiểu enum
-              CustomFormField<_Gender>(
-                label: 'Giới tính',
-                validator: (value) =>
-                value == null ? 'Vui lòng chọn giới tính' : null,
-                builder: (state) => Wrap(
-                  spacing: 8,
-                  children: _Gender.values.map((g) {
-                    final selected = state.value == g;
-                    return ChoiceChip(
-                      label: Text(g.label),
-                      selected: selected,
-                      onSelected: (_) => state.didChange(g),
-                    );
-                  }).toList(),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // 3. Slider — dữ liệu kiểu double
-              CustomFormField<double>(
-                label: 'Mức độ hài lòng',
-                initialValue: 5,
-                helperText: 'Kéo để đánh giá từ 0-10',
-                builder: (state) => SizedBox(
-                  width: 200,
-                  child: Slider(
-                    value: state.value ?? 5,
-                    min: 0,
-                    max: 10,
-                    divisions: 10,
-                    label: state.value?.toStringAsFixed(0),
-                    onChanged: (v) => state.didChange(v),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              FilledButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    // TODO: xử lý submit
-                  }
-                },
-                child: const Text('Xác nhận'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-enum _Gender {
-  male('Nam'),
-  female('Nữ'),
-  other('Khác');
-
-  const _Gender(this.label);
-  final String label;
 }

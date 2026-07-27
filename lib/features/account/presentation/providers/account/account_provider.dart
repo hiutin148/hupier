@@ -13,7 +13,26 @@ class AccountNotifier extends AsyncNotifier<AccountState> {
     return AccountState(accounts: accounts);
   }
 
-  Future<void> insertAccount(Account account) async {}
+  Future<void> insertAccount(Account account) async {
+    await ref.read(accountRepositoryProvider).insertAccount(account);
+    // Refresh the state by refetching accounts
+    final accounts = await ref.read(accountRepositoryProvider).getAccounts();
+    state = AsyncData(AccountState(accounts: accounts));
+  }
+
+  Future<void> updateAccount(Account account) async {
+    await ref.read(accountRepositoryProvider).updateAccount(account);
+    // Refresh the state by refetching accounts
+    final accounts = await ref.read(accountRepositoryProvider).getAccounts();
+    state = AsyncData(AccountState(accounts: accounts));
+  }
+
+  Future<void> deleteAccount(int id) async {
+    await ref.read(accountRepositoryProvider).deleteAccount(id);
+    // Refresh the state by refetching accounts
+    final accounts = await ref.read(accountRepositoryProvider).getAccounts();
+    state = AsyncData(AccountState(accounts: accounts));
+  }
 }
 
 final accountNotifierProvider =

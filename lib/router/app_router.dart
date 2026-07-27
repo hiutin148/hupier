@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hupier/features/account/presentation/pages/account_page.dart';
 import 'package:hupier/features/account/presentation/pages/add_account_page.dart';
+import 'package:hupier/features/account/domain/entities/account.dart';
 import 'package:hupier/router/main_screen.dart';
 
 class AppRouter {
@@ -45,7 +46,9 @@ class AppRouter {
                 routes: [
                   GoRoute(
                     path: add,
-                    builder: (context, state) => AddAccountPage(),
+                    builder: (context, state) => AddAccountPage(
+                      account: state.extra as Account?,
+                    ),
                   ),
                 ],
               ),

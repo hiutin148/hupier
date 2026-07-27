@@ -19,4 +19,27 @@ class AccountDao {
     final db = await _database.database;
     return db.insert(AccountTable.table, account.toJson());
   }
+
+  Future<int> update(AccountModel account) async {
+    if (account.id == null) {
+      throw Exception('Cannot update account without ID');
+    }
+
+    final db = await _database.database;
+    return db.update(
+      AccountTable.table,
+      account.toJson(),
+      where: 'id = ?',
+      whereArgs: [account.id],
+    );
+  }
+
+  Future<int> delete(int id) async {
+    final db = await _database.database;
+    return db.delete(
+      AccountTable.table,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }

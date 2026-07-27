@@ -1,7 +1,9 @@
+import 'package:hupier/features/account/domain/enums/account_type.dart';
+
 class Account {
   final int? id;
   final String? name;
-  final String? type;
+  final AccountType? type;
   final double? initialBalance;
   final double? currentBalance;
   final String? createdAt;

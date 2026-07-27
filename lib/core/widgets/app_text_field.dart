@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 /// TextField dùng chung, hỗ trợ validator, prefix/suffix icon,
 /// và toggle ẩn/hiện cho ô mật khẩu.
 ///
+/// Label được đặt phía trên field (giống layout của CustomFormField)
+/// thay vì dùng `labelText` nổi bên trong border.
+///
 /// Là StatefulWidget vì cần tự quản lý trạng thái `_obscure`,
 /// nhưng toàn bộ dữ liệu (text) vẫn nên được điều khiển từ bên ngoài
 /// qua `controller` — widget này không tự giữ state nghiệp vụ.
@@ -43,29 +46,46 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controller,
-      obscureText: _obscure,
-      keyboardType: widget.keyboardType,
-      validator: widget.validator,
-      enabled: widget.enabled,
-      maxLines: widget.obscureText ? 1 : widget.maxLines,
-      onChanged: widget.onChanged,
-      textInputAction: widget.textInputAction,
-      decoration: InputDecoration(
-        labelText: widget.label,
-        hintText: widget.hintText,
-        prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
-        suffixIcon: widget.obscureText
-            ? IconButton(
-          icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
-          onPressed: () => setState(() => _obscure = !_obscure),
-        )
-            : null,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurface,
+          ),
         ),
-      ),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: widget.controller,
+          obscureText: _obscure,
+          keyboardType: widget.keyboardType,
+          validator: widget.validator,
+          enabled: widget.enabled,
+          maxLines: widget.obscureText ? 1 : widget.maxLines,
+          onChanged: widget.onChanged,
+          textInputAction: widget.textInputAction,
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            prefixIcon:
+            widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
+            suffixIcon: widget.obscureText
+                ? IconButton(
+              icon: Icon(
+                _obscure ? Icons.visibility_off : Icons.visibility,
+              ),
+              onPressed: () => setState(() => _obscure = !_obscure),
+            )
+                : null,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
