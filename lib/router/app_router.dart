@@ -10,6 +10,7 @@ import 'package:hupier/features/category/presentation/pages/category_page.dart';
 import 'package:hupier/features/category/presentation/pages/add_category_page.dart';
 import 'package:hupier/features/category/domain/entities/category.dart';
 import 'package:hupier/features/transaction/presentation/pages/transaction_page.dart';
+import 'package:hupier/features/export/presentation/pages/export_report_page.dart';
 import 'package:hupier/features/transaction/presentation/pages/add_transaction_page.dart';
 import 'package:hupier/features/transaction/domain/entities/transaction.dart';
 import 'package:hupier/router/main_screen.dart';
@@ -26,6 +27,7 @@ class AppRouter {
   static const String category = '/category';
   static const String addCategory = '$category/$add';
   static const String addBudget = '$budget/$add';
+  static const String exportReport = '/export-report';
 
   static final router = GoRouter(
     initialLocation: home,
@@ -108,6 +110,10 @@ class AppRouter {
       GoRoute(
         path: addTransaction,
         builder: (context, state) => AddTransactionPage(),
+      ),
+      GoRoute(
+        path: exportReport,
+        builder: (context, state) => ExportReportPage(),
       ),
     ],
   );

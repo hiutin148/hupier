@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hupier/core/widgets/account_selector.dart';
@@ -38,7 +39,9 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
     if (widget.transaction != null) {
       _amountController.text = widget.transaction!.amount.toString();
       _noteController.text = widget.transaction!.note ?? '';
-      _dateController.text = DateFormat('yyyy-MM-dd').format(widget.transaction!.date);
+      _dateController.text = DateFormat(
+        'yyyy-MM-dd',
+      ).format(widget.transaction!.date);
       _selectedType = widget.transaction!.type;
       // Note: We would need to fetch account and category by ID here
       // For simplicity, we'll let the user select them again
@@ -57,15 +60,23 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
   }
 
   Future<void> _selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
+    final DateTime? picked = await DatePicker.showDatePicker(
+      context,
+      showTitleActions: true,
+      minTime: DateTime(1900, 1, 1),
+      maxTime: DateTime(2100, 31, 12),
+      onChanged: (date) {
+        print('change $date');
+      },
+      onConfirm: (date) {
+        print('confirm $date');
+      },
+      currentTime: DateTime.now(),
+      locale: LocaleType.vi,
     );
     if (picked != null) {
       setState(() {
-        _dateController.text = DateFormat('yyyy-MM-dd').format(picked);
+        _dateController.text = DateFormat('yyyy-MM-dd hh:mm:ss').format(picked);
       });
     }
   }
@@ -85,20 +96,32 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
         categoryId: _selectedCategory!.id!,
         amount: double.parse(_amountController.text.trim()),
         date: DateFormat('yyyy-MM-dd').parse(_dateController.text.trim()),
-        note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+        note: _noteController.text.trim().isEmpty
+            ? null
+            : _noteController.text.trim(),
         type: _selectedType,
       );
 
       try {
         if (widget.transaction == null) {
-          await ref.read(transactionNotifierProvider.notifier).createTransaction(transaction);
+          await ref
+              .read(transactionNotifierProvider.notifier)
+              .createTransaction(transaction);
         } else {
-          await ref.read(transactionNotifierProvider.notifier).updateTransaction(transaction);
+          await ref
+              .read(transactionNotifierProvider.notifier)
+              .updateTransaction(transaction);
         }
 
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(widget.transaction == null ? 'Transaction created' : 'Transaction updated')),
+          SnackBar(
+            content: Text(
+              widget.transaction == null
+                  ? 'Transaction created'
+                  : 'Transaction updated',
+            ),
+          ),
         );
         context.pop();
       } catch (e) {
@@ -114,7 +137,9 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.transaction == null ? 'Thêm giao dịch' : 'Sửa giao dịch'),
+        title: Text(
+          widget.transaction == null ? 'Thêm giao dịch' : 'Sửa giao dịch',
+        ),
         actions: [
           if (widget.transaction != null)
             IconButton(
@@ -124,7 +149,9 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
                   context: context,
                   builder: (context) => AlertDialog(
                     title: const Text('Xóa giao dịch'),
-                    content: const Text('Bạn có chắc chắn muốn xóa giao dịch này?'),
+                    content: const Text(
+                      'Bạn có chắc chắn muốn xóa giao dịch này?',
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(false),
@@ -132,14 +159,18 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(true),
-                        child: const Text('Xóa', style: TextStyle(color: Colors.red)),
+                        child: const Text(
+                          'Xóa',
+                          style: TextStyle(color: Colors.red),
+                        ),
                       ),
                     ],
                   ),
                 );
                 if (confirmed == true && widget.transaction != null) {
                   try {
-                    await ref.read(transactionNotifierProvider.notifier)
+                    await ref
+                        .read(transactionNotifierProvider.notifier)
                         .deleteTransaction(widget.transaction!.id!);
                     if (!mounted) return;
                     context.pop();
@@ -162,7 +193,10 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Amount Input with Quick Buttons
-              const Text('Số tiền', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const Text(
+                'Số tiền',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
               AppTextField(
                 controller: _amountController,
@@ -195,7 +229,10 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
               const SizedBox(height: 24),
 
               // Transaction Type Toggle
-              const Text('Loại giao dịch', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const Text(
+                'Loại giao dịch',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
               SegmentedButton<TransactionType>(
                 segments: [
@@ -252,7 +289,9 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
               // Category Selector
               CategorySelector(
                 selectedCategory: _selectedCategory,
-                filterType: _selectedType == TransactionType.expense ? CategoryType.expense : CategoryType.income,
+                filterType: _selectedType == TransactionType.expense
+                    ? CategoryType.expense
+                    : CategoryType.income,
                 onCategorySelected: (category) {
                   setState(() {
                     _selectedCategory = category;
@@ -273,7 +312,9 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
               // Submit Button
               Center(
                 child: AppButton(
-                  label: widget.transaction == null ? 'Thêm giao dịch' : 'Cập nhật giao dịch',
+                  label: widget.transaction == null
+                      ? 'Thêm giao dịch'
+                      : 'Cập nhật giao dịch',
                   onPressed: _submit,
                   variant: AppButtonVariant.primary,
                   fullWidth: true,
@@ -293,9 +334,7 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
       },
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       child: Text(label),
     );

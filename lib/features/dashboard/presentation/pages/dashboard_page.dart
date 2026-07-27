@@ -2,8 +2,10 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hupier/core/error/failures.dart';
 import 'package:hupier/features/account/providers.dart';
+import 'package:hupier/router/app_router.dart';
 import 'package:hupier/features/category/domain/entities/category.dart';
 import 'package:hupier/features/category/domain/enums/category_type.dart';
 import 'package:hupier/features/category/presentation/providers/category/category_provider.dart';
@@ -20,7 +22,16 @@ class DashboardPage extends ConsumerWidget {
     final monthName = DateFormat('MMMM yyyy').format(currentMonth);
 
     return Scaffold(
-      appBar: AppBar(title: Text('Dashboard - $monthName')),
+      appBar: AppBar(
+        title: Text('Dashboard - $monthName'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.file_download),
+            tooltip: 'Xuất báo cáo',
+            onPressed: () => context.push(AppRouter.exportReport),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
