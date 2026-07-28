@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 /// Extension cho String — validate và transform text hay dùng.
 /// Dùng cho validate ở AppTextField, hoặc check trước khi submit form.
 extension StringExtensions on String {
@@ -61,5 +63,13 @@ extension StringExtensions on String {
   String truncate(int maxLength) {
     if (length <= maxLength) return this;
     return '${substring(0, maxLength)}...';
+  }
+
+  TimeOfDay get timeFromString {
+    final parts = split(':');
+    return TimeOfDay(
+      hour: int.parse(parts[0]),
+      minute: int.parse(parts[1]),
+    );
   }
 }

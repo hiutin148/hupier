@@ -44,6 +44,7 @@ class AppDatabase {
       name TEXT NOT NULL,
       type TEXT NOT NULL CHECK (type IN ('cash', 'bank', 'ewallet')),
       initial_balance REAL NOT NULL DEFAULT 0,
+      current_balance REAL NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL
     )
   ''');
@@ -66,6 +67,7 @@ class AppDatabase {
       amount REAL NOT NULL,
       type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
       date TEXT NOT NULL,
+      time TEXT,
       note TEXT,
       created_at TEXT NOT NULL,
       FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE RESTRICT,

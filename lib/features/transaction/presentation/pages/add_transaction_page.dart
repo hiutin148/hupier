@@ -12,6 +12,7 @@ import 'package:hupier/features/transaction/domain/entities/transaction.dart';
 import 'package:hupier/features/transaction/domain/enums/transaction_type.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/extensions/string_extensions.dart';
 import '../providers/transaction/transaction_provider.dart';
 
 class AddTransactionPage extends ConsumerStatefulWidget {
@@ -28,6 +29,7 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
   final _dateController = TextEditingController();
+  final _timeController = TextEditingController();
 
   TransactionType _selectedType = TransactionType.expense;
   Account? _selectedAccount;
@@ -60,23 +62,37 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
   }
 
   Future<void> _selectDate(BuildContext context) async {
-    final DateTime? picked = await DatePicker.showDatePicker(
+    final DateTime? picked = await DatePicker.showDateTimePicker(
       context,
       showTitleActions: true,
       minTime: DateTime(1900, 1, 1),
       maxTime: DateTime(2100, 31, 12),
-      onChanged: (date) {
-        print('change $date');
-      },
-      onConfirm: (date) {
-        print('confirm $date');
-      },
       currentTime: DateTime.now(),
       locale: LocaleType.vi,
     );
     if (picked != null) {
       setState(() {
-        _dateController.text = DateFormat('yyyy-MM-dd hh:mm:ss').format(picked);
+        _dateController.text = DateFormat('yyyy-MM-dd').format(picked);
+      });
+    }
+  }
+
+  Future<void> _selectTime(BuildContext context) async {
+    final selectedTime = _timeController.text.trim().timeFromString;
+
+    final DateTime? picked = await DatePicker.showTimePicker(
+      context,
+      showTitleActions: true,
+      currentTime: DateTime.now().copyWith(
+        hour: selectedTime.hour,
+        minute: selectedTime.minute,
+      ),
+      locale: LocaleType.vi,
+      showSecondsColumn: false,
+    );
+    if (picked != null) {
+      setState(() {
+        _timeController.text = DateFormat('HH:mm').format(picked);
       });
     }
   }
@@ -96,6 +112,7 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
         categoryId: _selectedCategory!.id!,
         amount: double.parse(_amountController.text.trim()),
         date: DateFormat('yyyy-MM-dd').parse(_dateController.text.trim()),
+        time: _timeController.text.trim().timeFromString,
         note: _noteController.text.trim().isEmpty
             ? null
             : _noteController.text.trim(),
@@ -270,6 +287,17 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage> {
                       }
                       return null;
                     },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              GestureDetector(
+                onTap: () => _selectTime(context),
+                child: AbsorbPointer(
+                  child: AppTextField(
+                    controller: _timeController,
+                    label: 'Giờ (tuỳ chọn)',
+                    enabled: false,
                   ),
                 ),
               ),

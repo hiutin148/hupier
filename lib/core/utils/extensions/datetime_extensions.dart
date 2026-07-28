@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 /// Extension cho DateTime — format kiểu VN và các phép so sánh hay dùng.
@@ -13,7 +14,8 @@ extension DateTimeExtensions on DateTime {
   String get toHm => DateFormat('HH:mm').format(this);
 
   /// Thứ Sáu, 17 tháng 7
-  String get toVietnameseWeekdayDate => DateFormat('EEEE, d MMMM', 'vi').format(this);
+  String get toVietnameseWeekdayDate =>
+      DateFormat('EEEE, d MMMM', 'vi').format(this);
 
   bool isSameDay(DateTime other) {
     return year == other.year && month == other.month && day == other.day;
@@ -22,6 +24,7 @@ extension DateTimeExtensions on DateTime {
   bool get isToday => isSameDay(DateTime.now());
 
   bool get isPast => isBefore(DateTime.now());
+
   bool get isFuture => isAfter(DateTime.now());
 
   /// 00:00:00 của ngày — hữu ích khi query "chấm công trong ngày X".
@@ -34,6 +37,7 @@ extension DateTimeExtensions on DateTime {
   DateTime get startOfWeek => subtract(Duration(days: weekday - 1)).startOfDay;
 
   DateTime get startOfMonth => DateTime(year, month);
+
   DateTime get endOfMonth => DateTime(year, month + 1, 0, 23, 59, 59, 999);
 
   /// Số giờ chênh lệch dạng số thập phân — dùng để tính công/OT.
@@ -50,5 +54,12 @@ extension DateTimeExtensions on DateTime {
     if (diff.inHours < 24) return '${diff.inHours} giờ trước';
     if (diff.inDays < 30) return '${diff.inDays} ngày trước';
     return toDdMmYyyy;
+  }
+}
+
+extension TimeOfDayExt on TimeOfDay {
+  String get formatTime {
+    return '${hour.toString().padLeft(2, '0')}:'
+        '${minute.toString().padLeft(2, '0')}';
   }
 }

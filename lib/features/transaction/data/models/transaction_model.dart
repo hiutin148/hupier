@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart';
+import 'package:hupier/core/utils/extensions/datetime_extensions.dart';
+import 'package:hupier/core/utils/extensions/string_extensions.dart';
 import 'package:hupier/features/transaction/domain/entities/transaction.dart';
 import 'package:hupier/features/transaction/domain/enums/transaction_type.dart';
 
@@ -7,6 +10,7 @@ class TransactionModel {
   final int categoryId;
   final double amount;
   final DateTime date;
+  final TimeOfDay? time;
   final String? note;
   final TransactionType type;
 
@@ -18,6 +22,7 @@ class TransactionModel {
     required this.date,
     this.note,
     required this.type,
+    this.time,
   });
 
   factory TransactionModel.fromJson(Map<String, dynamic> json) {
@@ -29,6 +34,9 @@ class TransactionModel {
       date: DateTime.parse(json['date'] as String),
       note: json['note'] as String?,
       type: TransactionType.fromDb(json['type'] as String),
+      time: json['time'] != null
+          ? (json['time'] as String).timeFromString
+          : null,
     );
   }
 
@@ -38,6 +46,7 @@ class TransactionModel {
     'category_id': categoryId,
     'amount': amount,
     'date': date.toIso8601String().split('T').first,
+    'time': time?.formatTime,
     'note': note,
     'type': type.toDb(),
     'created_at': DateTime.now().toIso8601String(),
@@ -51,6 +60,7 @@ extension TransactionModelExt on TransactionModel {
     categoryId: categoryId,
     amount: amount,
     date: date,
+    time: time,
     note: note,
     type: type,
   );

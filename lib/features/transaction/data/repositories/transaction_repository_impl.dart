@@ -11,7 +11,25 @@ class TransactionRepositoryImpl implements TransactionRepository {
   @override
   Future<List<Transaction>> getTransactions() async {
     final models = await localDataSource.getTransactions();
-    return models.map((model) => model.toEntity).toList();
+    return models.map((model) => model.toEntity).toList()..sort((a, b) {
+      final aDateTime = DateTime(
+        a.date.year,
+        a.date.month,
+        a.date.day,
+        a.time?.hour ?? 0,
+        a.time?.minute ?? 0,
+      );
+
+      final bDateTime = DateTime(
+        b.date.year,
+        b.date.month,
+        b.date.day,
+        b.time?.hour ?? 0,
+        b.time?.minute ?? 0,
+      );
+
+      return bDateTime.compareTo(aDateTime);
+    });;
   }
 
   @override
@@ -27,8 +45,14 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
-  Future<List<Transaction>> getTransactionsByDateRange(DateTime startDate, DateTime endDate) async {
-    final models = await localDataSource.getTransactionsByDateRange(startDate, endDate);
+  Future<List<Transaction>> getTransactionsByDateRange(
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    final models = await localDataSource.getTransactionsByDateRange(
+      startDate,
+      endDate,
+    );
     return models.map((model) => model.toEntity).toList();
   }
 
@@ -45,6 +69,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       categoryId: transaction.categoryId,
       amount: transaction.amount,
       date: transaction.date,
+      time: transaction.time,
       note: transaction.note,
       type: transaction.type,
     );
@@ -59,6 +84,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       categoryId: transaction.categoryId,
       amount: transaction.amount,
       date: transaction.date,
+      time: transaction.time,
       note: transaction.note,
       type: transaction.type,
     );
@@ -81,7 +107,10 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
-  Future<Map<int, double>> getExpenseSummaryByCategory(int month, int year) async {
+  Future<Map<int, double>> getExpenseSummaryByCategory(
+    int month,
+    int year,
+  ) async {
     return await localDataSource.getExpenseSummaryByCategory(month, year);
   }
 }

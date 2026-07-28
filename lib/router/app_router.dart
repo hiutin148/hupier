@@ -13,10 +13,12 @@ import 'package:hupier/features/transaction/presentation/pages/transaction_page.
 import 'package:hupier/features/export/presentation/pages/export_report_page.dart';
 import 'package:hupier/features/transaction/presentation/pages/add_transaction_page.dart';
 import 'package:hupier/features/transaction/domain/entities/transaction.dart';
+import 'package:hupier/features/splash/presentation/pages/splash_page.dart';
 import 'package:hupier/router/main_screen.dart';
 
 class AppRouter {
   static const String add = 'add';
+  static const String splash = '/splash';
   static const String home = '/home';
   static const String dashboard = '/dashboard';
   static const String transaction = '/transaction';
@@ -30,7 +32,7 @@ class AppRouter {
   static const String exportReport = '/export-report';
 
   static final router = GoRouter(
-    initialLocation: home,
+    initialLocation: splash,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -114,6 +116,10 @@ class AppRouter {
       GoRoute(
         path: exportReport,
         builder: (context, state) => ExportReportPage(),
+      ),
+      GoRoute(
+        path: splash,
+        builder: (context, state) => const SplashPage(),
       ),
     ],
   );
